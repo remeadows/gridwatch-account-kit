@@ -10,6 +10,7 @@ describe("validateReturnPath", () => {
     ["/play/match/level/3?x=1", "/play/match/level/3?x=1"],
     ["/play/skyhook/", "/play/skyhook/"],
     ["/play/skyhook/?course=daily", "/play/skyhook/?course=daily"],
+    ["/play/fastmoney/", "/play/fastmoney/"],
     ["/oauth/consent?authorization_id=abc-123_XYZ", "/oauth/consent?authorization_id=abc-123_XYZ"],
   ])("accepts %s", (raw, expected) => expect(validateReturnPath(raw, N)).toBe(expected));
 
