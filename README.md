@@ -56,13 +56,14 @@ built on this kit version before any Drift client configures `game`.
 
 The registry also defines Bitestorm's `progress` and `stats` slots (alias `bitestorm`, game slug
 `bitestorm`, schema version 1; `BITESTORM_PROGRESS_V1` and `BITESTORM_STATS_V1` in
-`./saves-schema`). `progress` holds `{ stars, best }` keyed by stage (`1-1`..`8-10`), with star
-values in `1..7` and best entries `{ b, c }` (`b` in `0..1000000000`, `c` in `0..100000`). `stats`
-holds `{ build, first, last, played, runs, eaten, lost, stages, boss, style }` with `YYYY-MM-DD`
-(or empty) date strings, stage-keyed `stages` (`{ n, c, d, t?, f? }`, `f` in `0..1`) and `boss`
-(`{ hits }`), entity-keyed `eaten`/`lost` counts, and `style` counters plus `big` (max length 32),
-with all counts integers in `0..1000000000`. As with Breach and Drift, deploy a Nexus built on this
-kit version before any Bitestorm client configures `game`.
+`./saves-schema`). `progress` holds `{ stars, best, career }`, where `stars` and `best` are keyed by
+stage (`1-1`..`8-10`) with star values in `1..7` and best entries `{ b, c }` (`b` in
+`0..1000000000`, `c` in `0..100000`), and `career` is an integer in `0..1000000000000` (the running
+career total). `stats` holds `{ build, first, last, played, runs, eaten, lost, stages, boss, style }`
+with `YYYY-MM-DD` (or empty) date strings, stage-keyed `stages` (`{ n, c, d, t?, f? }`, `f` in
+`0..1`) and `boss` (`{ hits }`), entity-keyed `eaten`/`lost` counts, and `style` counters plus `big`
+(max length 32), with all counts integers in `0..1000000000`. As with Breach and Drift, deploy a
+Nexus built on this kit version before any Bitestorm client configures `game`.
 
 ```ts
 const kit = createAccountKit({

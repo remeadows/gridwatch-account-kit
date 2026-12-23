@@ -2,7 +2,7 @@ const STAGE_KEY = /^[1-8]-(10|[1-9])$/;
 const ENTITY_KEY = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
 const COUNT = { type: "integer", min: 0, max: 1_000_000_000 };
 const DATE_STRING = { type: "string", maxLength: 10, pattern: /^(\d{4}-\d{2}-\d{2})?$/ };
-/** Frozen v1 wire shape for bitestorm / progress: stage star bitmasks/counts and per-stage bests. */
+/** Frozen v1 wire shape for bitestorm / progress: stage star bitmasks/counts, per-stage bests, and running career total. */
 export const BITESTORM_PROGRESS_V1 = {
     type: "object",
     properties: {
@@ -22,6 +22,7 @@ export const BITESTORM_PROGRESS_V1 = {
                 },
             },
         },
+        career: { type: "integer", min: 0, max: 1_000_000_000_000 },
     },
 };
 /** Frozen v1 wire shape for bitestorm / stats: lifetime counters, per-stage totals, and style records. */

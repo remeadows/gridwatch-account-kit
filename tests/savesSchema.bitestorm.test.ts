@@ -15,6 +15,7 @@ const progress = {
     "5-10": { b: 1_000_000_000, c: 100_000 },
     "8-10": { b: 0, c: 0 },
   },
+  career: 500_000,
 };
 
 const stats = {
@@ -102,5 +103,15 @@ describe("Bitestorm save registry and schemas", () => {
     expect(validatePayload("bitestorm", 1, "stats", { ...stats, stages: { "1-1": { n: 1, c: 1, d: 0, f: 2 } } }).ok).toBe(false);
     expect(validatePayload("bitestorm", 1, "stats", { ...stats, eaten: { "1bad": 1 } }).ok).toBe(false);
     expect(validatePayload("bitestorm", 1, "stats", { ...stats, style: { ...stats.style, big: "x".repeat(33) } }).ok).toBe(false);
+  });
+
+  it("requires career in 0..1000000000000 on progress", () => {
+    expect(validatePayload("bitestorm", 1, "progress", { ...progress, career: 0 })).toEqual({ ok: true });
+    expect(validatePayload("bitestorm", 1, "progress", { ...progress, career: 1_000_000_000_000 })).toEqual({ ok: true });
+
+    const { career: _omittedCareer, ...progressWithoutCareer } = progress;
+    expect(validatePayload("bitestorm", 1, "progress", progressWithoutCareer).ok).toBe(false);
+    expect(validatePayload("bitestorm", 1, "progress", { ...progress, career: -1 }).ok).toBe(false);
+    expect(validatePayload("bitestorm", 1, "progress", { ...progress, career: 1_000_000_000_001 }).ok).toBe(false);
   });
 });
