@@ -26,11 +26,12 @@ describe("registered integer fields are safe integers (no declared max needed)",
 });
 
 describe("save game registry", () => {
-  it("registers Match, the isolated Breach expansion slot, and Drift progress", () => {
+  it("registers Match, the isolated Breach expansion slot, Drift progress, and Bitestorm", () => {
     expect(SAVE_GAMES).toEqual({
       match: { slug: "gridwatch-match", slots: ["campaign", "settings"], schemaVersion: 1 },
       breach: { slug: "gridwatch-signal-breach", slots: ["expansion-1-r4"], schemaVersion: 1 },
       drift: { slug: "grid-drift", slots: ["progress"], schemaVersion: 1 },
+      bitestorm: { slug: "bitestorm", slots: ["progress", "stats"], schemaVersion: 1 },
     });
     expect(resolveSaveGame("match")).toEqual(SAVE_GAMES.match);
     for (const alias of ["zero", "gambit", "MATCH", "match/", "drift/"]) expect(resolveSaveGame(alias)).toBeNull();
