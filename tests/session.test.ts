@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { __setSupabaseForTests } from "../src/client";
+import { CONFLICT_COPY, type PromptAnswer, type PromptHost } from "../src/saves/prompt";
 import { createAccountKit } from "../src/session";
 import { expectConsole } from "./setup/consoleGuard";
 
@@ -368,5 +370,61 @@ describe("kit.carry (spec §6)", () => {
   it("refuses a carryFrom list that is not exact https (or loopback http) at creation", () => {
     expect(() => createAccountKit({ returnPath: "/play/match/", game: { ...MATCH, carryFrom: ["http://gridwatchmatchweb.warsignallabs.net"] } })).toThrow(/carryFrom/);
     expect(() => createAccountKit({ returnPath: "/play/match/", game: { ...MATCH, carryFrom: ["https://gridwatchmatchweb.warsignallabs.net"] } })).not.toThrow();
+  });
+});
+
+describe("custom prompt host", () => {
+  const matchGame = { gameSlug: "gridwatch-match", routeAlias: "match", slots: ["campaign", "settings"], schemaVersion: 1 };
+  const cloudPayload = { musicEnabled: false, sfxEnabled: true, voiceEnabled: true, reducedMotion: false };
+  const localPayload = { musicEnabled: true, sfxEnabled: true, voiceEnabled: true, reducedMotion: true };
+  const cloudRow = { slot: "settings", schemaVersion: 1, revision: 3, payload: cloudPayload, updatedAt: "2026-12-24T00:00:00Z" };
+  const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+  beforeEach(() => { localStorage.clear(); });
+  afterEach(() => {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  function setupConflict(answer: PromptAnswer) {
+    fakeSupabase({ access_token: "tok", user: { id: "u1", email: "r@example.com" } });
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => (
+      init?.method === "PUT"
+        ? reply(200, { revision: 4, updatedAt: "2026-12-24T00:01:00Z" })
+        : reply(200, cloudRow)
+    )));
+    const ask = vi.fn(async () => {
+      expect(document.querySelector("dialog")).toBeNull();
+      return answer;
+    });
+    const dispose = vi.fn();
+    const prompt: PromptHost = { ask, dispose };
+    const kit = createAccountKit({ returnPath: "/play/match/", game: matchGame, prompt });
+    return { kit, ask, dispose };
+  }
+
+  it("passes the conflict question to the provided host and uses its answer (primary → use_cloud)", async () => {
+    const { kit, ask, dispose } = setupConflict("primary");
+    const result = await kit.saves!.reconcile("settings", localPayload);
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask).toHaveBeenCalledWith(CONFLICT_COPY);
+    expect(result).toEqual({
+      status: "use_cloud",
+      save: { revision: 3, schemaVersion: 1, payload: cloudPayload, updatedAt: "2026-12-24T00:00:00Z" },
+    });
+    expect(document.querySelector("dialog")).toBeNull();
+    kit.saves!.dispose();
+    expect(dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes the conflict question to the provided host and uses its answer (secondary → stored)", async () => {
+    const { kit, ask, dispose } = setupConflict("secondary");
+    const result = await kit.saves!.reconcile("settings", localPayload);
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask).toHaveBeenCalledWith(CONFLICT_COPY);
+    expect(result).toEqual({ status: "stored", revision: 4 });
+    expect(document.querySelector("dialog")).toBeNull();
+    kit.saves!.dispose();
+    expect(dispose).toHaveBeenCalledTimes(1);
   });
 });

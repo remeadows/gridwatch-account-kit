@@ -161,6 +161,16 @@ by design: a change made while a *prompt* is open — the player's explicit answ
 
 Call `kit.saves?.dispose()` when tearing the game down (e.g. on unmount in an SPA): it removes the `online`/`visibilitychange` listeners, closes any prompt dialog that's on screen, settles calls still waiting on the debounce timer or on a prompt immediately, and marks the client disposed so a call that is mid-request settles with `{ status: "error", error: { code: "http", message: "disposed" } }` as soon as its current transport attempt returns (the deadline below bounds that wait); no state is written after `dispose()`. Since v0.3.0 `createAccountKit` shares that prompt host with `kit.carry`, so `dispose()` also closes an open carry replace prompt, and its `askReplace()` answers `false`.
 
+Pass `prompt` in `createAccountKit` to supply a custom `PromptHost` for the kit's questions (saves conflict/ownership and carry-over replace) when a game must choose when a question may appear instead of interrupting live play. The host must resolve every `ask` or reject it after `dispose()`, and defaults to `createDomPromptHost()`:
+
+```ts
+const dom = createDomPromptHost();
+const kit = createAccountKit({
+  returnPath: "/play/bitestorm/", game,
+  prompt: { ask: (copy) => whenMenuShows().then(() => dom.ask(copy)), dispose: () => dom.dispose() },
+});
+```
+
 ### Carry-over from an old hostname (since v0.3.0)
 
 Spec §6.2: an old game hostname hands its local save to Nexus through a three-message

@@ -141,7 +141,7 @@ export function createAccountKit(input) {
         assertGameConfig(input.game);
     // One prompt host shared by saves (conflict/ownership) and carry (replace): both queue through
     // it, so only one dialog is ever on screen at a time.
-    const promptHost = createDomPromptHost();
+    const promptHost = input.prompt ?? createDomPromptHost();
     const saves = input.game
         ? createSavesClient({
             game: input.game,

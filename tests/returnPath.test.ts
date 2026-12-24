@@ -11,6 +11,8 @@ describe("validateReturnPath", () => {
     ["/play/skyhook/", "/play/skyhook/"],
     ["/play/skyhook/?course=daily", "/play/skyhook/?course=daily"],
     ["/play/fastmoney/", "/play/fastmoney/"],
+    ["/play/bitestorm/", "/play/bitestorm/"],
+    ["/play/bitestorm/?stage=1-1", "/play/bitestorm/?stage=1-1"],
     ["/oauth/consent?authorization_id=abc-123_XYZ", "/oauth/consent?authorization_id=abc-123_XYZ"],
   ])("accepts %s", (raw, expected) => expect(validateReturnPath(raw, N)).toBe(expected));
 
@@ -29,6 +31,7 @@ describe("validateReturnPath", () => {
     "/play/match\\evil",
     "/play/match/%5Cevil",
     "/play/unknown/",
+    "/play/bitestormx/",
     "/PLAY/match/",            // alias matching is case-sensitive
     "/play/match",            // not under the base (no trailing slash)
     "/auth/signout",

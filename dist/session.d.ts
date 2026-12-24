@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { type CarryClient } from "./carry/index.js";
 import { type SavesClientDeps } from "./saves/client.js";
+import { type PromptHost } from "./saves/prompt.js";
 import type { SaveGameConfig, SavesClient } from "./saves/types.js";
 export type Provider = "google" | "github";
 export interface SignInOptions {
@@ -19,6 +20,10 @@ export interface AccountKitConfig {
      *  after a background re-flush stored a slot, for games that keep their own "unsynced" marker.
      *  Kept out of `game`, which is the registry-checked wire config, not a place for callbacks. */
     onBackgroundStored?: SavesClientDeps["onBackgroundStored"];
+    /** Optional host for the kit's questions (saves and carry-over), for a game that must choose
+     *  when a question may appear. It must resolve every `ask` or reject it after `dispose()`;
+     *  default `createDomPromptHost()`. */
+    prompt?: PromptHost;
 }
 export interface AccountKit {
     readonly config: Readonly<{
