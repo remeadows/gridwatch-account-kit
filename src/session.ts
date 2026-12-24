@@ -8,7 +8,7 @@ import { signInUrl } from "./returnPath.js";
 import { payloadSchemas, resolveSaveGame } from "./saves-schema/games.js";
 import { ALIAS_RE, SLOT_RE } from "./saves-schema/wire.js";
 import { createSavesClient, type SavesClientDeps } from "./saves/client.js";
-import { createDomPromptHost } from "./saves/prompt.js";
+import { createDomPromptHost, type PromptHost } from "./saves/prompt.js";
 import { createSaveStateStore } from "./saves/state.js";
 import { createTransport } from "./saves/transport.js";
 import type { SaveGameConfig, SavesClient } from "./saves/types.js";
@@ -50,6 +50,10 @@ export interface AccountKitConfig {
    *  after a background re-flush stored a slot, for games that keep their own "unsynced" marker.
    *  Kept out of `game`, which is the registry-checked wire config, not a place for callbacks. */
   onBackgroundStored?: SavesClientDeps["onBackgroundStored"];
+  /** Optional host for the kit's questions (saves and carry-over), for a game that must choose
+   *  when a question may appear. It must resolve every `ask` or reject it after `dispose()`;
+   *  default `createDomPromptHost()`. */
+  prompt?: PromptHost;
 }
 
 /** True when `e` carries a string `code` field (e.g. a PostgrestError), narrowing its type. */
@@ -168,7 +172,7 @@ export function createAccountKit(input: AccountKitConfig): AccountKit {
   if (input.game) assertGameConfig(input.game);
   // One prompt host shared by saves (conflict/ownership) and carry (replace): both queue through
   // it, so only one dialog is ever on screen at a time.
-  const promptHost = createDomPromptHost();
+  const promptHost = input.prompt ?? createDomPromptHost();
   const saves: SavesClient | undefined = input.game
     ? createSavesClient({
         game: input.game,
